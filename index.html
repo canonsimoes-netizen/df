@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lista">
+<title>Lista de Compras</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0e0e10;
+  --s1: #161618;
+  --s2: #1a1a1c;
+  --s3: #222226;
+  --b1: rgba(255,255,255,0.07);
+  --b2: rgba(255,255,255,0.14);
+  --tx: #e8e8e4;
+  --mt: #888898;
+  --ac: #c8f135;
+  --ac2: rgba(200,241,53,0.11);
+  --red: #ff5f5f;
+  --red2: rgba(255,95,95,0.11);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+html { height: 100%; background: var(--bg); }
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  min-height: 100%;
+  min-height: 100dvh;
+  padding-top: calc(var(--safe-top) + 16px);
+  padding-left: calc(var(--safe-l) + 16px);
+  padding-right: calc(var(--safe-r) + 16px);
+  padding-bottom: calc(var(--safe-bot) + 80px);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+.app { max-width: 540px; margin: 0 auto; }
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.header-icon {
+  width: 38px; height: 38px;
+  background: var(--ac2);
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.header-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ac);
+  letter-spacing: 0.05em;
+}
+.header-sub { font-size: 11px; color: var(--mt); margin-top: 2px; }
+
+/* ── STATS ── */
+.stats-row { display: flex; gap: 8px; margin-bottom: 18px; }
+.stat {
+  flex: 1;
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.stat-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ac);
+  line-height: 1;
+}
+.stat-label { font-size: 10px; color: var(--mt); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+
+/* ── ADD ROW ── */
+.add-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.add-input {
+  flex: 1;
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--tx);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.15s;
+  min-width: 0;
+  -webkit-appearance: none;
+}
+.add-input:focus { border-color: var(--ac); }
+.add-input::placeholder { color: var(--mt); }
+
+.qty-input {
+  width: 54px;
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 12px;
+  padding: 12px 6px;
+  color: var(--tx);
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+}
+.qty-input:focus { border-color: var(--ac); }
+
+.add-btn {
+  width: 44px; height: 44px;
+  background: var(--ac);
+  border: none;
+  border-radius: 12px;
+  color: #0e0e10;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: transform 0.1s, opacity 0.1s;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.add-btn:active { transform: scale(0.91); opacity: 0.85; }
+
+/* ── CATALOG TOGGLE ── */
+.catalog-toggle {
+  width: 100%;
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 12px;
+  padding: 11px 14px;
+  color: var(--mt);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.15s;
+  margin-bottom: 10px;
+  -webkit-appearance: none;
+  text-align: left;
+}
+.catalog-toggle:active { opacity: 0.75; }
+.catalog-toggle.open { border-color: var(--ac); color: var(--ac); }
+.catalog-toggle .arr { transition: transform 0.22s; font-size: 10px; }
+.catalog-toggle.open .arr { transform: rotate(180deg); }
+
+/* ── CATALOG PANEL ── */
+.catalog-panel {
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+  display: none;
+}
+.catalog-panel.open { display: block; }
+
+.cat-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cat-tabs::-webkit-scrollbar { display: none; }
+
+.cat-tab {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--b1);
+  background: var(--s2);
+  color: var(--mt);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.12s;
+  font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+}
+.cat-tab:active { opacity: 0.7; }
+.cat-tab.active { background: var(--ac2); border-color: var(--ac); color: var(--ac); }
+
+.suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 7px;
+}
+
+.sug-item {
+  background: var(--s2);
+  border: 1px solid var(--b1);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--tx);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.12s;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.sug-item:active { transform: scale(0.95); }
+.sug-item:hover { border-color: var(--ac); color: var(--ac); background: var(--ac2); }
+.sug-item .sug-icon { font-size: 15px; flex-shrink: 0; }
+.sug-item .sug-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sug-item.in-list { opacity: 0.35; cursor: default; }
+.sug-item.in-list:active { transform: none; }
+
+/* ── FILTER ── */
+.filter-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+
+.filter-btn {
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--b1);
+  background: transparent;
+  color: var(--mt);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.12s;
+  font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+  flex-shrink: 0;
+  -webkit-appearance: none;
+}
+.filter-btn.active { background: var(--ac2); border-color: var(--ac); color: var(--ac); }
+.filter-btn:active { opacity: 0.7; }
+
+/* ── ITEMS ── */
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--mt);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.cat-group { margin-bottom: 16px; }
+.cat-header { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.cat-label { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--mt); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.cat-line { flex: 1; height: 1px; background: var(--b1); }
+
+.item-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--s1);
+  border: 1px solid var(--b1);
+  border-radius: 12px;
+  padding: 11px 12px;
+  margin-bottom: 7px;
+  animation: slideIn 0.18s ease;
+  transition: opacity 0.2s;
+  min-height: 48px;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.item-card.done { opacity: 0.35; }
+.item-card.done .item-name { text-decoration: line-through; color: var(--mt); }
+
+.check-btn {
+  width: 24px; height: 24px;
+  border-radius: 7px;
+  border: 1.5px solid var(--b2);
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  -webkit-touch-callout: none;
+}
+.check-btn:active { transform: scale(0.88); }
+.item-card.done .check-btn { background: var(--ac); border-color: var(--ac); }
+.check-tick { color: #0e0e10; font-size: 12px; display: none; font-weight: 700; }
+.item-card.done .check-tick { display: block; }
+
+.item-info { flex: 1; min-width: 0; }
+.item-name {
+  font-size: 14px;
+  color: var(--tx);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-qty {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--ac);
+  background: var(--ac2);
+  padding: 3px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.del-btn {
+  width: 30px; height: 30px;
+  background: transparent;
+  border: none;
+  color: var(--mt);
+  cursor: pointer;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  transition: all 0.12s;
+  flex-shrink: 0;
+  -webkit-touch-callout: none;
+}
+.del-btn:active { background: var(--red2); color: var(--red); }
+
+/* ── EMPTY ── */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--mt);
+  font-size: 13px;
+  display: none;
+}
+.empty-icon { font-size: 34px; margin-bottom: 10px; }
+
+/* ── CLEAR DONE ── */
+.clear-done-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--b1);
+  border-radius: 12px;
+  padding: 11px;
+  color: var(--mt);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.12s;
+  margin-top: 8px;
+  display: none;
+  -webkit-appearance: none;
+}
+.clear-done-btn:active { border-color: var(--red); color: var(--red); background: var(--red2); }
+
+/* ── OFFLINE BADGE ── */
+.offline-badge {
+  display: none;
+  background: var(--red2);
+  border: 1px solid var(--red);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--red);
+  margin-bottom: 12px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-icon">🛒</div>
+    <div>
+      <div class="header-title">LISTA DE COMPRAS</div>
+      <div class="header-sub">Funciona offline · guardado no telemóvel</div>
+    </div>
+  </div>
+
+  <div class="offline-badge" id="offline-badge">📡 Sem ligação — a app continua a funcionar</div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="stat-total">0</div><div class="stat-label">Total</div></div>
+    <div class="stat"><div class="stat-val" id="stat-done">0</div><div class="stat-label">Feito</div></div>
+    <div class="stat"><div class="stat-val" id="stat-left">0</div><div class="stat-label">Por comprar</div></div>
+  </div>
+
+  <div class="add-row">
+    <input class="add-input" id="add-name" placeholder="Escreve um produto…" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter'){addCustom();event.preventDefault();}">
+    <input class="qty-input" id="add-qty" type="text" inputmode="text" value="1" placeholder="Qtd">
+    <button class="add-btn" onclick="addCustom()">+</button>
+  </div>
+
+  <button class="catalog-toggle" id="catalog-toggle" onclick="toggleCatalog()">
+    <span>📋 Escolher de um catálogo</span>
+    <span class="arr">▼</span>
+  </button>
+
+  <div class="catalog-panel" id="catalog-panel">
+    <div class="cat-tabs" id="cat-tabs"></div>
+    <div class="suggestions-grid" id="sug-grid"></div>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+    <button class="filter-btn" onclick="setFilter('por-comprar',this)">Por comprar</button>
+    <button class="filter-btn" onclick="setFilter('concluido',this)">Concluídos</button>
+  </div>
+
+  <div id="list-section"></div>
+  <div class="empty-state" id="empty-state">
+    <div class="empty-icon">🛒</div>
+    <div>Lista vazia — adiciona produtos acima!</div>
+  </div>
+
+  <button class="clear-done-btn" id="clear-done-btn" onclick="clearDone()">🗑 Limpar concluídos</button>
+
+</div>
+
+<script>
+const CATALOG = [
+  { cat: "🥛 Laticínios", items: [
+    {n:"Leite",i:"🥛"},{n:"Iogurte natural",i:"🫙"},{n:"Iogurte de fruta",i:"🍓"},
+    {n:"Queijo flamengo",i:"🧀"},{n:"Queijo fresco",i:"🧀"},{n:"Manteiga",i:"🧈"},
+    {n:"Natas",i:"🍶"},{n:"Requeijão",i:"🫙"},{n:"Queijo ralado",i:"🧀"},
+    {n:"Leite sem lactose",i:"🥛"},{n:"Queijo mozarela",i:"🧀"},
+  ]},
+  { cat: "🥚 Ovos & PA", items: [
+    {n:"Ovos",i:"🥚"},{n:"Cereais",i:"🌾"},{n:"Aveia",i:"🌾"},{n:"Granola",i:"🥣"},
+    {n:"Mel",i:"🍯"},{n:"Compota morango",i:"🍓"},{n:"Compota laranja",i:"🍊"},
+    {n:"Bolachas",i:"🍪"},{n:"Pão de forma",i:"🍞"},{n:"Croissants",i:"🥐"},
+    {n:"Nutella",i:"🍫"},{n:"Manteiga amendoim",i:"🥜"},
+  ]},
+  { cat: "🍞 Padaria", items: [
+    {n:"Pão de mistura",i:"🍞"},{n:"Pão de centeio",i:"🍞"},{n:"Baguete",i:"🥖"},
+    {n:"Pão de sementes",i:"🍞"},{n:"Pão ralado",i:"🥣"},{n:"Tostas",i:"🍞"},
+    {n:"Pão de hambúrguer",i:"🍔"},{n:"Pitas",i:"🫓"},{n:"Wrap",i:"🌯"},
+  ]},
+  { cat: "🍎 Frutas", items: [
+    {n:"Banana",i:"🍌"},{n:"Maçã",i:"🍎"},{n:"Pera",i:"🍐"},{n:"Laranja",i:"🍊"},
+    {n:"Limão",i:"🍋"},{n:"Morangos",i:"🍓"},{n:"Uvas",i:"🍇"},{n:"Melancia",i:"🍉"},
+    {n:"Manga",i:"🥭"},{n:"Kiwi",i:"🥝"},{n:"Abacaxi",i:"🍍"},{n:"Pêssego",i:"🍑"},
+    {n:"Tangerinas",i:"🍊"},{n:"Melão",i:"🍈"},{n:"Framboesas",i:"🫐"},
+    {n:"Amoras",i:"🫐"},{n:"Mirtilos",i:"🫐"},
+  ]},
+  { cat: "🥦 Legumes", items: [
+    {n:"Tomate",i:"🍅"},{n:"Cebola",i:"🧅"},{n:"Alho",i:"🧄"},{n:"Alface",i:"🥬"},
+    {n:"Cenoura",i:"🥕"},{n:"Batata",i:"🥔"},{n:"Brócolo",i:"🥦"},{n:"Courgette",i:"🥒"},
+    {n:"Pimento",i:"🫑"},{n:"Espinafres",i:"🥬"},{n:"Beringela",i:"🍆"},
+    {n:"Pepino",i:"🥒"},{n:"Cogumelos",i:"🍄"},{n:"Couve",i:"🥬"},{n:"Milho",i:"🌽"},
+    {n:"Alho francês",i:"🥬"},{n:"Aipo",i:"🥬"},{n:"Beterraba",i:"🥕"},
+  ]},
+  { cat: "🥩 Carne & Peixe", items: [
+    {n:"Frango",i:"🍗"},{n:"Carne picada",i:"🥩"},{n:"Bife",i:"🥩"},
+    {n:"Costeletas",i:"🍖"},{n:"Peru",i:"🦃"},{n:"Atum (lata)",i:"🐟"},
+    {n:"Sardinhas",i:"🐟"},{n:"Salmão",i:"🐠"},{n:"Bacalhau",i:"🐟"},
+    {n:"Camarão",i:"🦐"},{n:"Fiambre",i:"🍖"},{n:"Chouriço",i:"🌭"},
+    {n:"Mortadela",i:"🍖"},{n:"Salsicha",i:"🌭"},{n:"Lombo de porco",i:"🥩"},
+  ]},
+  { cat: "🥫 Mercearia", items: [
+    {n:"Arroz",i:"🍚"},{n:"Massa",i:"🍝"},{n:"Feijão (lata)",i:"🫘"},
+    {n:"Grão (lata)",i:"🫘"},{n:"Lentilhas",i:"🫘"},{n:"Azeite",i:"🫙"},
+    {n:"Óleo",i:"🫙"},{n:"Vinagre",i:"🫙"},{n:"Molho tomate",i:"🍅"},
+    {n:"Polpa de tomate",i:"🍅"},{n:"Açúcar",i:"🍬"},{n:"Sal",i:"🧂"},
+    {n:"Farinha",i:"🌾"},{n:"Caldo de galinha",i:"🫙"},{n:"Maionese",i:"🫙"},
+    {n:"Ketchup",i:"🍅"},{n:"Mostarda",i:"🫙"},{n:"Molho soja",i:"🫙"},
+    {n:"Massa de pimentão",i:"🫙"},{n:"Levedura",i:"🫙"},
+  ]},
+  { cat: "🧃 Bebidas", items: [
+    {n:"Água",i:"💧"},{n:"Água com gás",i:"💧"},{n:"Sumo de laranja",i:"🍊"},
+    {n:"Sumo de maçã",i:"🍎"},{n:"Refrigerante cola",i:"🥤"},{n:"Cerveja",i:"🍺"},
+    {n:"Vinho tinto",i:"🍷"},{n:"Vinho branco",i:"🍷"},{n:"Café",i:"☕"},
+    {n:"Chá",i:"🍵"},{n:"Leite de aveia",i:"🥛"},{n:"Kombucha",i:"🍶"},
+    {n:"Sumo multivitaminas",i:"🍹"},
+  ]},
+  { cat: "❄️ Congelados", items: [
+    {n:"Ervilhas",i:"🫛"},{n:"Milho",i:"🌽"},{n:"Legumes mistos",i:"🥦"},
+    {n:"Pizza",i:"🍕"},{n:"Batatas fritas",i:"🍟"},{n:"Peixe panado",i:"🐟"},
+    {n:"Hambúrgueres",i:"🍔"},{n:"Sorvete",i:"🍦"},{n:"Gelado",i:"🍨"},
+    {n:"Lasanha",i:"🍝"},{n:"Camarão congelado",i:"🦐"},
+  ]},
+  { cat: "🧴 Casa de Banho", items: [
+    {n:"Papel higiénico",i:"🧻"},{n:"Pasta de dentes",i:"🦷"},{n:"Escova de dentes",i:"🪥"},
+    {n:"Champô",i:"🧴"},{n:"Amaciador cabelo",i:"🧴"},{n:"Gel de banho",i:"🧴"},
+    {n:"Desodorizante",i:"🧴"},{n:"Lâminas barbear",i:"🪒"},{n:"Espuma barbear",i:"🧴"},
+    {n:"Creme hidratante",i:"🧴"},{n:"Algodão",i:"🌿"},{n:"Cotonetes",i:"🧹"},
+    {n:"Pensos higiénicos",i:"🌸"},{n:"Tampões",i:"🌸"},{n:"Fio dentário",i:"🦷"},
+    {n:"Água de colónia",i:"🧴"},{n:"Máscara cabelo",i:"🧴"},
+  ]},
+  { cat: "🧹 Limpeza", items: [
+    {n:"Detergente roupa",i:"🧺"},{n:"Amaciador roupa",i:"🧺"},
+    {n:"Detergente loiça",i:"🍽️"},{n:"Pastilhas máquina",i:"🍽️"},
+    {n:"Lava-tudo",i:"🧼"},{n:"Limpador WC",i:"🚽"},{n:"Limpador vidros",i:"🪟"},
+    {n:"Esponjas",i:"🧽"},{n:"Sacos do lixo",i:"🗑️"},{n:"Papel de cozinha",i:"🧻"},
+    {n:"Luvas borracha",i:"🧤"},{n:"Pano microfibras",i:"🧹"},
+    {n:"Desengordurante",i:"🧴"},{n:"Pastilhas WC",i:"🚽"},
+  ]},
+  { cat: "🍫 Snacks", items: [
+    {n:"Chocolate",i:"🍫"},{n:"Gomas",i:"🍬"},{n:"Batatas fritas snack",i:"🥔"},
+    {n:"Amendoins",i:"🥜"},{n:"Nozes",i:"🥜"},{n:"Cajus",i:"🥜"},
+    {n:"Barras de cereais",i:"🌾"},{n:"Pipocas",i:"🍿"},{n:"Palitos de queijo",i:"🧀"},
+    {n:"Rissóis",i:"🥟"},{n:"Chips de vegetais",i:"🥕"},
+  ]},
+  { cat: "💊 Farmácia", items: [
+    {n:"Paracetamol",i:"💊"},{n:"Ibuprofeno",i:"💊"},{n:"Vitamina C",i:"🍊"},
+    {n:"Vitamina D",i:"☀️"},{n:"Pensos rápidos",i:"🩹"},{n:"Álcool gel",i:"🧴"},
+    {n:"Protetor solar",i:"☀️"},{n:"Termómetro",i:"🌡️"},{n:"Magnésio",i:"💊"},
+    {n:"Probióticos",i:"💊"},
+  ]},
+];
+
+const CAT_ORDER = CATALOG.map(c => c.cat);
+const CAT_MAP   = {};
+CATALOG.forEach(c => { CAT_MAP[c.cat] = c.items; });
+
+let items       = JSON.parse(localStorage.getItem('lc_iphone_v1') || '[]');
+let filter      = 'todos';
+let activeCat   = CATALOG[0].cat;
+let catalogOpen = false;
+
+function save() { localStorage.setItem('lc_iphone_v1', JSON.stringify(items)); }
+
+/* ── ADD ── */
+function addCustom() {
+  const nameEl = document.getElementById('add-name');
+  const name   = nameEl.value.trim();
+  if (!name) return;
+  const qty = document.getElementById('add-qty').value.trim() || '1';
+  addItem(name, qty, '🗂 Geral', '🗂');
+  nameEl.value = '';
+  document.getElementById('add-qty').value = '1';
+  nameEl.blur(); // fecha teclado no iPhone
+  render();
+}
+
+function addFromCatalog(name, icon, cat) {
+  if (items.find(i => i.name === name && !i.done)) return;
+  addItem(name, '1', cat, icon);
+}
+
+function addItem(name, qty, cat, icon) {
+  items.push({ id: Date.now() + Math.random(), name, qty, cat, icon: icon || '🗂', done: false });
+  save(); render();
+}
+
+/* ── ACTIONS ── */
+function toggleDone(id) {
+  const it = items.find(i => i.id === id);
+  if (it) { it.done = !it.done; save(); render(); }
+}
+function deleteItem(id) { items = items.filter(i => i.id !== id); save(); render(); }
+function clearDone()    { items = items.filter(i => !i.done);      save(); render(); }
+
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+/* ── CATALOG ── */
+function toggleCatalog() {
+  catalogOpen = !catalogOpen;
+  document.getElementById('catalog-panel').classList.toggle('open', catalogOpen);
+  document.getElementById('catalog-toggle').classList.toggle('open', catalogOpen);
+  if (catalogOpen) { renderCatTabs(); renderSuggestions(); }
+}
+
+function setActiveCat(cat) {
+  activeCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.toggle('active', t.dataset.cat === cat));
+  renderSuggestions();
+}
+
+function renderCatTabs() {
+  document.getElementById('cat-tabs').innerHTML = CATALOG.map(c =>
+    `<button class="cat-tab${c.cat===activeCat?' active':''}" data-cat="${eh(c.cat)}" onclick="setActiveCat('${eh(c.cat)}')">${c.cat}</button>`
+  ).join('');
+}
+
+function renderSuggestions() {
+  const active = new Set(items.filter(i => !i.done).map(i => i.name));
+  document.getElementById('sug-grid').innerHTML = (CAT_MAP[activeCat]||[]).map(s => {
+    const inList = active.has(s.n);
+    const onclick = inList ? '' : `onclick="addFromCatalog('${eh(s.n)}','${s.i}','${eh(activeCat)}')"`;
+    return `<div class="sug-item${inList?' in-list':''}" ${onclick}>
+      <span class="sug-icon">${s.i}</span><span class="sug-name">${eh(s.n)}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ── RENDER ── */
+function render() {
+  const total = items.length;
+  const done  = items.filter(i => i.done).length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-done').textContent  = done;
+  document.getElementById('stat-left').textContent  = total - done;
+  document.getElementById('clear-done-btn').style.display = done > 0 ? 'block' : 'none';
+
+  if (catalogOpen) renderSuggestions();
+
+  let filtered = items;
+  if (filter === 'por-comprar') filtered = items.filter(i => !i.done);
+  if (filter === 'concluido')   filtered = items.filter(i => i.done);
+
+  const section = document.getElementById('list-section');
+  const empty   = document.getElementById('empty-state');
+
+  if (filtered.length === 0) { section.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  const grouped = {};
+  [...CAT_ORDER, '🗂 Geral'].forEach(c => { grouped[c] = []; });
+  filtered.forEach(it => {
+    if (!grouped[it.cat]) grouped[it.cat] = [];
+    grouped[it.cat].push(it);
+  });
+
+  let html = '';
+  [...CAT_ORDER, '🗂 Geral'].filter((v,i,a) => a.indexOf(v)===i).forEach(cat => {
+    const list = grouped[cat];
+    if (!list || list.length === 0) return;
+    html += `<div class="cat-group">
+      <div class="cat-header">
+        <span class="cat-label">${eh(cat)}</span>
+        <div class="cat-line"></div>
+      </div>`;
+    list.forEach(it => {
+      html += `<div class="item-card${it.done?' done':''}">
+        <button class="check-btn" onclick="toggleDone(${it.id})"><span class="check-tick">✓</span></button>
+        <div class="item-info"><div class="item-name">${it.icon} ${eh(it.name)}</div></div>
+        <div class="item-qty">${eh(it.qty)}</div>
+        <button class="del-btn" onclick="deleteItem(${it.id})">✕</button>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  section.innerHTML = html;
+}
+
+function eh(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* ── OFFLINE DETECTION ── */
+function updateOffline() {
+  document.getElementById('offline-badge').style.display = navigator.onLine ? 'none' : 'block';
+}
+window.addEventListener('online',  updateOffline);
+window.addEventListener('offline', updateOffline);
+updateOffline();
+
+/* ── INIT ── */
+render();
+</script>
+</body>
+</html>
